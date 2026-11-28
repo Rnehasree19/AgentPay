@@ -179,6 +179,15 @@ test("existing CREATED payment is idempotently replayed without another provider
   assert.equal(state.order.status, "PAYMENT_PENDING");
 });
 
+test("zero-value orders cannot create a Razorpay payment", async () => {
+  const { service, state } = makeHarness({ order: makeOrder({ totalAmountPaise: 0 }) });
+  await assert.rejects(
+    () => service.createPaymentForOrder({ orderId, authenticatedUserId: userId }),
+    /invalid payment amount/i
+  );
+  assert.equal(state.createdProviderCalls.length, 0);
+});
+
 test("wrong user and non-approved order cannot create payment", async () => {
   const wrongUser = makeHarness();
   await assert.rejects(() => wrongUser.service.createPaymentForOrder({ orderId, authenticatedUserId: new mongoose.Types.ObjectId().toString() }), (error) => error.statusCode === 403);
