@@ -3,8 +3,7 @@ import { normalizeProductOffer } from "../NormalizedProductOffer.js";
 import { SOURCE_TYPES } from "../SourceCapabilities.js";
 
 function escapeRegex(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\import { SOURCE_TYPES } from "../SourceCapabilities.js";
-");
+  return String(value).replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 }
 
 export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
@@ -54,9 +53,9 @@ export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
     if (searchText) {
       filter.$or = [
         { title: new RegExp(escapeRegex(searchText), "i") },
-        { description: new RegExp(searchText, "i") },
-        { brand: new RegExp(searchText, "i") },
-        { tags: new RegExp(searchText, "i") },
+        { description: new RegExp(escapeRegex(searchText), "i") },
+        { brand: new RegExp(escapeRegex(searchText), "i") },
+        { tags: new RegExp(escapeRegex(searchText), "i") },
       ];
     }
 
