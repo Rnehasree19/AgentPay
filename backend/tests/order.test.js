@@ -71,6 +71,7 @@ function harness({ selection = makeDecision(), approval = null } = {}) {
 test("state machine accepts valid transitions and rejects terminal reversals", () => {
   assert.doesNotThrow(() => assertOrderTransition("APPROVED", "PAYMENT_PENDING"));
   assert.doesNotThrow(() => assertOrderTransition("PAYMENT_PENDING", "UNKNOWN"));
+  assert.throws(() => assertOrderTransition("PAYMENT_PENDING", "CANCELLED"), /cannot transition/i);
   assert.doesNotThrow(() => assertOrderTransition("UNKNOWN", "PAID"));
   assert.doesNotThrow(() => assertOrderTransition("PENDING_APPROVAL", "CANCELLED"));
   assert.throws(() => assertOrderTransition("PAID", "FAILED"), /cannot transition/i);
