@@ -64,7 +64,7 @@ export class PaymentService {
       throw new ConflictError("Only APPROVED orders can create a payment.");
     }
 
-    if (!Number.isInteger(order.totalAmountPaise) || order.totalAmountPaise < 0 || order.currency !== "INR") {
+    if (!Number.isInteger(order.totalAmountPaise) || order.totalAmountPaise <= 0 || order.currency !== "INR") {
       throw new PaymentError("The order contains an invalid payment amount or currency.", { code: "INVALID_PAYMENT_AMOUNT" });
     }
 
