@@ -36,7 +36,7 @@ function makePayment(overrides = {}) {
   };
 }
 
-function makeHarness({ order = makeOrder(), payment = null, provider = { id: "order_test_123" }, providerPayment = null, providerError = null } = {}) {
+function makeHarness({ order = makeOrder(), payment = null, provider = { id: "order_test_123" }, providerPayment = null, providerError = null, verifyError = null } = {}) {
   const state = { order, payment, createdProviderCalls: [], audits: [] };
   const service = new PaymentService({
     orders: {
@@ -54,7 +54,8 @@ function makeHarness({ order = makeOrder(), payment = null, provider = { id: "or
         state.payment = { _id: paymentId, ...data };
         return state.payment;
       },
-      updateStatus: async (id, status, updates = {}) => {
+      updateStatus: async (id, status, updates = {}, expectedStatus) => {
+        if (!state.payment || state.payment.status !== expectedStatus) return null;
         state.payment = { ...state.payment, status, ...updates };
         return state.payment;
       },
@@ -65,7 +66,10 @@ function makeHarness({ order = makeOrder(), payment = null, provider = { id: "or
         state.createdProviderCalls.push(data);
         return provider;
       },
-      verifyPaymentSignature: () => true,
+      verifyPaymentSignature: () => {
+        if (verifyError) throw verifyError;
+        return true;
+      },
       fetchOrder: async () => {
         if (providerError) throw providerError;
         return provider;
@@ -191,6 +195,21 @@ test("verification requires the stored provider order and does not mark order PA
   assert.equal(result.payment.status, "AUTHORIZED");
   assert.equal(state.order.status, "APPROVED");
   assert.equal(result.orderStatus, "APPROVED");
+});
+
+test("invalid browser payment signatures do not mark the payment failed", async () => {
+  const { service, state } = makeHarness({
+    payment: makePayment(),
+    verifyError: Object.assign(new Error("Invalid signature"), { code: "INVALID_SIGNATURE" }),
+  });
+
+  await assert.rejects(
+    () => service.verifyPayment({ paymentId, authenticatedUserId: userId, razorpayPaymentId: "pay_1", razorpayOrderId: "order_test_123", razorpaySignature: "invalid" }),
+    /signature/i
+  );
+
+  assert.equal(state.payment.status, "CREATED");
+  assert.equal(state.audits.some((event) => event.eventType === "PAYMENT_VERIFICATION_FAILED"), true);
 });
 
 test("payment state machine rejects PAID to FAILED/CANCELLED", async () => {
