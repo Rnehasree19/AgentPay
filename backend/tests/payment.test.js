@@ -221,9 +221,12 @@ test("invalid browser payment signatures do not mark the payment failed", async 
   assert.equal(state.audits.some((event) => event.eventType === "PAYMENT_VERIFICATION_FAILED"), true);
 });
 
-test("payment state machine rejects PAID to FAILED/CANCELLED", async () => {
-  const { service } = makeHarness({ payment: makePayment({ status: "CAPTURED" }) });
-  await assert.rejects(() => service.verifyPayment({ paymentId, authenticatedUserId: userId, razorpayPaymentId: "pay_1", razorpayOrderId: "order_test_123", razorpaySignature: "sig" }), /cannot transition/i);
+test("verification rejects a different provider payment ID for an already captured payment", async () => {
+  const { service } = makeHarness({ payment: makePayment({ status: "CAPTURED", providerPaymentId: "pay_original" }) });
+  await assert.rejects(
+    () => service.verifyPayment({ paymentId, authenticatedUserId: userId, razorpayPaymentId: "pay_1", razorpayOrderId: "order_test_123", razorpaySignature: "sig" }),
+    /provider payment ID does not match/i
+  );
 });
 
 function reconciliationProvider(overrides = {}) {
