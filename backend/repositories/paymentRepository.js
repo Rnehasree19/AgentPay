@@ -22,8 +22,16 @@ export const paymentRepository = {
     return Payment.findOne({ providerPaymentId }).lean();
   },
 
-  async updateStatus(id, status, updates = {}) {
-    return Payment.findByIdAndUpdate(id, { $set: { status, ...updates } }, { new: true, runValidators: true }).lean();
+  async updateStatus(id, status, updates = {}, expectedStatus) {
+    if (!expectedStatus) {
+      throw new TypeError("expectedStatus is required for payment state updates.");
+    }
+
+    return Payment.findOneAndUpdate(
+      { _id: id, status: expectedStatus },
+      { $set: { status, ...updates } },
+      { new: true, runValidators: true }
+    ).lean();
   },
 };
 
