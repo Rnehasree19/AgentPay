@@ -241,6 +241,7 @@ export class PaymentService {
     if (payment.status !== "FAILED") {
       assertPaymentTransition(payment.status, "FAILED");
       updatedPayment = await this.payments.updateStatus(payment._id, "FAILED", { providerPaymentId: providerPayment.id }, payment.status);
+      if (!updatedPayment) throw new PaymentError("Payment state changed during reconciliation.", { code: "PAYMENT_STATE_UPDATE_FAILED" });
     }
     let updatedOrder = order;
     if (order.status === ORDER_STATUSES.PAYMENT_PENDING) {
@@ -256,6 +257,7 @@ export class PaymentService {
     if (["CREATED", "AUTHORIZED"].includes(payment.status)) {
       assertPaymentTransition(payment.status, "UNKNOWN");
       updatedPayment = await this.payments.updateStatus(payment._id, "UNKNOWN", {}, payment.status);
+      if (!updatedPayment) throw new PaymentError("Payment state changed during reconciliation.", { code: "PAYMENT_STATE_UPDATE_FAILED" });
     }
     let updatedOrder = order;
     if (order.status === ORDER_STATUSES.PAYMENT_PENDING) {
