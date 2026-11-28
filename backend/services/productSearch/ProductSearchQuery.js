@@ -49,6 +49,14 @@ export class ProductSearchQuery {
     const brand =
       typeof data.brand === "string" ? data.brand.trim() : "";
 
+    if (queryText.length > 200) {
+      throw new ValidationError("queryText must not exceed 200 characters.");
+    }
+
+    if (brand.length > 100) {
+      throw new ValidationError("brand must not exceed 100 characters.");
+    }
+
     if (data.minPricePaise !== undefined) {
       if (!Number.isInteger(data.minPricePaise)) {
         throw new ValidationError("minPricePaise must be an integer number of paise.");
