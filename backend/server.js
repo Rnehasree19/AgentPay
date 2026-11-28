@@ -1,11 +1,8 @@
 // Server startup: starts the Express app and connects MongoDB if configured.
-import dns from "node:dns";
-
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
-dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const app = createApp();
 

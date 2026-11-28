@@ -10,6 +10,7 @@ import { validatePasswordAuthBody } from "../validators/authValidator.js";
 import { hashPassword, verifyPassword } from "../services/auth/passwordService.js";
 import { ConflictError } from "../errors/ConflictError.js";
 import { AuthorizationError } from "../errors/AuthorizationError.js";
+import { env } from "../config/env.js";
 
 const sessionService = new SessionService();
 const userPolicyService = new UserPolicyService();
@@ -24,7 +25,7 @@ function safeUser(user) {
   };
 }
 
-const ADMIN_EMAIL = "adminneha@gmail.com";
+const ADMIN_EMAIL = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
 
 export function createGoogleLoginHandler({
   verifyToken = verifyGoogleToken,

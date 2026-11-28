@@ -64,7 +64,7 @@ export class PaymentService {
       throw new ConflictError("Only APPROVED orders can create a payment.");
     }
 
-    if (!Number.isInteger(order.totalAmountPaise) || order.totalAmountPaise < 0 || order.currency !== "INR") {
+    if (!Number.isInteger(order.totalAmountPaise) || order.totalAmountPaise <= 0 || order.currency !== "INR") {
       throw new PaymentError("The order contains an invalid payment amount or currency.", { code: "INVALID_PAYMENT_AMOUNT" });
     }
 
@@ -122,15 +122,26 @@ export class PaymentService {
     try {
       this.razorpay.verifyPaymentSignature({ orderId: razorpayOrderId, paymentId: razorpayPaymentId, signature: razorpaySignature });
     } catch (error) {
-      await this.payments.updateStatus(payment._id, "FAILED");
+      // A browser callback is untrusted input. A bad signature is a failed
+      // verification attempt, not proof that the provider payment itself failed.
       await this.auditService.record({ userId: authenticatedUserId, eventType: AUDIT_EVENT_TYPES.PAYMENT_VERIFICATION_FAILED, entityType: "Payment", entityId: payment._id, metadata: { paymentId: payment._id, orderId: order._id, reasonCode: error.code || "INVALID_SIGNATURE" } });
       if (error instanceof PaymentVerificationError) throw error;
       throw new PaymentVerificationError("Payment verification failed.");
     }
 
+    if (["AUTHORIZED", "CAPTURED", "REFUNDED"].includes(payment.status)) {
+      if (String(payment.providerPaymentId || "") !== String(razorpayPaymentId)) {
+        throw new PaymentVerificationError("Provider payment ID does not match the stored payment.");
+      }
+      return { type: "payment_verification", replay: true, payment: safePayment(payment, this.razorpay.keyId), orderStatus: order.status, authoritative: false, verificationStatus: "SIGNATURE_VERIFIED", note: "The provider payment relationship was already recorded. Webhook processing or provider reconciliation confirms the final payment state." };
+    }
+
     assertPaymentTransition(payment.status, "AUTHORIZED");
-    const authorized = await this.payments.updateStatus(payment._id, "AUTHORIZED", { providerPaymentId: razorpayPaymentId });
-    return { type: "payment_verification", payment: safePayment(authorized, this.razorpay.keyId), orderStatus: order.status, authoritative: true, note: "Payment verification established the verified provider payment relationship; webhook processing and authoritative reconciliation can subsequently confirm the final payment and order state." };
+    const authorized = await this.payments.updateStatus(payment._id, "AUTHORIZED", { providerPaymentId: razorpayPaymentId }, payment.status);
+    if (!authorized) {
+      throw new ConflictError("Payment state changed during verification. Reconcile the payment before retrying.");
+    }
+    return { type: "payment_verification", payment: safePayment(authorized, this.razorpay.keyId), orderStatus: order.status, authoritative: false, verificationStatus: "SIGNATURE_VERIFIED", note: "The provider payment signature is valid. Webhook processing or provider reconciliation must confirm the final payment state." };
   }
 
   async reconcilePayment({ paymentId, authenticatedUserId }) {
@@ -208,7 +219,7 @@ export class PaymentService {
     let updatedPayment = payment;
     if (payment.status !== "CAPTURED") {
       assertPaymentTransition(payment.status, "CAPTURED");
-      updatedPayment = await this.payments.updateStatus(payment._id, "CAPTURED", { providerPaymentId: providerPayment.id });
+      updatedPayment = await this.payments.updateStatus(payment._id, "CAPTURED", { providerPaymentId: providerPayment.id }, payment.status);
       if (!updatedPayment) throw new PaymentError("Payment state could not be updated safely.", { code: "PAYMENT_STATE_UPDATE_FAILED" });
       await this.auditService.record({ userId, eventType: AUDIT_EVENT_TYPES.PAYMENT_STATE_CHANGED, entityType: "Payment", entityId: payment._id, metadata: { provider: "razorpay", from: payment.status, to: "CAPTURED", paymentId: payment._id, orderId: order._id } });
     }
@@ -229,7 +240,8 @@ export class PaymentService {
     let updatedPayment = payment;
     if (payment.status !== "FAILED") {
       assertPaymentTransition(payment.status, "FAILED");
-      updatedPayment = await this.payments.updateStatus(payment._id, "FAILED", { providerPaymentId: providerPayment.id });
+      updatedPayment = await this.payments.updateStatus(payment._id, "FAILED", { providerPaymentId: providerPayment.id }, payment.status);
+      if (!updatedPayment) throw new PaymentError("Payment state changed during reconciliation.", { code: "PAYMENT_STATE_UPDATE_FAILED" });
     }
     let updatedOrder = order;
     if (order.status === ORDER_STATUSES.PAYMENT_PENDING) {
@@ -244,7 +256,8 @@ export class PaymentService {
     let updatedPayment = payment;
     if (["CREATED", "AUTHORIZED"].includes(payment.status)) {
       assertPaymentTransition(payment.status, "UNKNOWN");
-      updatedPayment = await this.payments.updateStatus(payment._id, "UNKNOWN");
+      updatedPayment = await this.payments.updateStatus(payment._id, "UNKNOWN", {}, payment.status);
+      if (!updatedPayment) throw new PaymentError("Payment state changed during reconciliation.", { code: "PAYMENT_STATE_UPDATE_FAILED" });
     }
     let updatedOrder = order;
     if (order.status === ORDER_STATUSES.PAYMENT_PENDING) {

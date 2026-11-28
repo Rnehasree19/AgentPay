@@ -526,7 +526,8 @@ export class RazorpayWebhookService {
     const updated = await this.payments.updateStatus(
       payment._id,
       target,
-      providerPaymentId ? { providerPaymentId } : {}
+      providerPaymentId ? { providerPaymentId } : {},
+      current
     );
 
     if (!updated) {

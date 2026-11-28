@@ -19,6 +19,10 @@ export function validateChatRequest(body) {
     throw new ValidationError("Messages array cannot be empty.");
   }
 
+  if (messages.length > 40) {
+    throw new ValidationError("Messages cannot contain more than 40 entries.");
+  }
+
   for (const [index, message] of messages.entries()) {
     if (!message || typeof message !== "object") {
       throw new ValidationError(
@@ -26,15 +30,21 @@ export function validateChatRequest(body) {
       );
     }
 
-    if (!message.role || typeof message.role !== "string") {
+    if (!["user", "assistant"].includes(message.role)) {
       throw new ValidationError(
-        `Message at index ${index} must include a valid role.`
+        `Message at index ${index} has an unsupported role.`
       );
     }
 
-    if (!message.content || typeof message.content !== "string") {
+    if (typeof message.content !== "string" || !message.content.trim()) {
       throw new ValidationError(
-        `Message at index ${index} must include string content.`
+        `Message at index ${index} must include non-empty string content.`
+      );
+    }
+
+    if (message.content.length > 8000) {
+      throw new ValidationError(
+        `Message at index ${index} exceeds the 8000 character limit.`
       );
     }
   }
