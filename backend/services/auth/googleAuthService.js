@@ -4,6 +4,10 @@ import { AuthenticationError } from "../../errors/AuthenticationError.js";
 import { env } from "../../config/env.js";
 
 export async function verifyGoogleToken(idToken) {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw new AuthenticationError("Google sign-in is not configured.");
+  }
+
   if (!idToken || typeof idToken !== "string") {
     throw new AuthenticationError("Google credential is required.");
   }
