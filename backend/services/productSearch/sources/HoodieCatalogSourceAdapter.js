@@ -3,7 +3,7 @@ import { normalizeProductOffer } from "../NormalizedProductOffer.js";
 import { SOURCE_TYPES } from "../SourceCapabilities.js";
 
 function escapeRegex(value) {
-  return String(value).replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
