@@ -3,7 +3,7 @@ import { userPolicyRepository } from "../../repositories/userPolicyRepository.js
 export const DEFAULT_USER_POLICY = Object.freeze({
   currency: "INR",
   maxTransactionAmountPaise: 10000000,
-  approvalRequiredAbovePaise: 5000000,
+  approvalRequiredAbovePaise: 2000,
   active: true,
 });
 
