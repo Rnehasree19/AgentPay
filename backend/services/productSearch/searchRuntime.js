@@ -70,7 +70,7 @@ const persistenceService = new ProductPersistenceService();
 export function createProductSearchOrchestrator() {
   return new SearchOrchestrator({
     manager: sourceManager,
-    defaultTimeoutMs: 1500,
+    defaultTimeoutMs: 10000,
     cache: searchCache,
     persistenceService,
   });
