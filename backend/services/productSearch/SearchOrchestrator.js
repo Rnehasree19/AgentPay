@@ -82,6 +82,15 @@ export class SearchOrchestrator {
             capabilities: adapter.capabilities || [],
           });
         } catch (error) {
+          console.error("[SearchOrchestrator] product source failed", {
+            sourceCode: adapter.sourceCode || adapter.adapterKey || "unknown",
+            adapterKey: adapter.adapterKey || null,
+            errorName: error?.name || null,
+            errorCode: error?.code || null,
+            errorMessage: error?.message || String(error),
+            errorPath: error?.path || null,
+            durationMs: Date.now() - startedAt,
+          });
           const errorCode = error?.message === "SOURCE_TIMEOUT"
             ? "SOURCE_TIMEOUT"
             : error?.code || (error?.statusCode === 401 || error?.statusCode === 403
