@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" role="img" aria-labelledby="title">
+<title id="title">Violet VIBGYOR hoodie</title>
+<defs>
+ <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7026b9"/><stop offset=".55" stop-color="#3e116f"/><stop offset="1" stop-color="#7026b9"/></linearGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="600" height="700" rx="34" fill="#f7f7f9"/>
+<ellipse cx="300" cy="636" rx="190" ry="24" fill="#111" opacity=".13" filter="url(#shadow)"/>
+<!-- hood -->
+<path d="M205 205 C205 92 247 48 300 48 C353 48 395 92 395 205 L365 250 L235 250 Z" fill="url(#fabric)" stroke="#3e116f" stroke-width="7"/>
+<path d="M246 112 C260 75 279 66 300 66 C321 66 340 75 354 112 C334 147 322 164 300 164 C278 164 266 147 246 112Z" fill="#3e116f" opacity=".7"/>
+<!-- sleeves and body -->
+<path d="M212 205 L145 232 L72 430 Q62 456 84 469 L132 493 L203 342 L203 596 Q203 624 232 624 L368 624 Q397 624 397 596 L397 342 L468 493 L516 469 Q538 456 528 430 L455 232 L388 205 L360 246 L240 246 Z" fill="url(#fabric)" stroke="#3e116f" stroke-width="8" stroke-linejoin="round"/>
+<path d="M212 205 L145 232 L72 430 Q62 456 84 469 L132 493 L203 342 L203 596 Q203 624 232 624 L368 624 Q397 624 397 596 L397 342 L468 493 L516 469 Q538 456 528 430 L455 232 L388 205 L360 246 L240 246 Z" fill="url(#shade)"/>
+<!-- hood seams and drawstrings -->
+<path d="M246 174 Q300 211 354 174" fill="none" stroke="#3e116f" stroke-width="7"/>
+<path d="M276 186 L267 303 M324 186 L333 303" stroke="#e7e7e7" stroke-width="7" stroke-linecap="round"/>
+<circle cx="276" cy="184" r="7" fill="#d7d7d7"/><circle cx="324" cy="184" r="7" fill="#d7d7d7"/>
+<!-- kangaroo pocket -->
+<path d="M213 430 L387 430 L368 535 Q300 557 232 535 Z" fill="#3e116f" opacity=".34" stroke="#3e116f" stroke-width="6"/>
+<path d="M213 430 L232 535 M387 430 L368 535" stroke="#7026b9" stroke-width="4" opacity=".6"/>
+<!-- ribbing -->
+<path d="M203 589 Q300 606 397 589 L397 616 Q300 638 203 616Z" fill="#3e116f" opacity=".55"/>
+<path d="M87 454 L132 475 L123 496 L78 474Z M468 475 L513 454 L522 474 L477 496Z" fill="#3e116f" opacity=".55"/>
+<path d="M230 257 Q300 273 370 257" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="5"/>
+</svg>
