@@ -205,6 +205,21 @@ test("normal chat passes ordered conversation history to the model", async () =>
   ]);
 });
 
+test("AI service selects CPU-compatible q4 weights when q4f16 is configured", async () => {
+  let pipelineOptions;
+  const service = createAIService({
+    dtype: "q4f16",
+    pipelineFactory: async (_task, _modelId, options) => {
+      pipelineOptions = options;
+      return async () => [{ generated_text: "Hello!" }];
+    },
+  });
+
+  await service.generateAIResponse([{ role: "user", content: "hi" }]);
+
+  assert.deepEqual(pipelineOptions, { dtype: "q4", device: "cpu" });
+});
+
 test("AI service adds grounding instructions without dropping conversation history", async () => {
   let receivedMessages;
   const service = createAIService({
