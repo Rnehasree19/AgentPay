@@ -1,7 +1,6 @@
 // Server startup: connects MongoDB, bootstraps the demo catalog, and starts Express.
 import dns from "node:dns";
 
-import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
