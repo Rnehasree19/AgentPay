@@ -63,6 +63,10 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    variants: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
     stock: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
