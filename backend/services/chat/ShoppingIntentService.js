@@ -46,8 +46,8 @@ function parseUseCase(message) {
 
 function parseColor(message) {
   const colors = "violet|indigo|blue|green|yellow|orange|red|black|white|pink|purple|brown|grey|gray|navy|olive|cream|ivory|sand|stone|charcoal|forest|moss|camel|midnight|graphite|plum|ecru|slate|taupe|pine|cinder|magenta|cyan|teal|beige|maroon";
-  const match = message.match(new RegExp(`\\b(?:in|color(?:ed)?|colour(?:ed)?)\\s+(${colors})\\b|\\b(${colors})\\s+hoodie\\b`, "i"));
-  return (match?.[1] || match?.[2])?.toLowerCase();
+  const match = message.match(new RegExp(`\\b(?:in|color(?:ed)?|colour(?:ed)?|to)\\s+(${colors})\\b|\\b(${colors})\\s+hoodie\\b|\\b(${colors})\\b`, "i"));
+  return (match?.[1] || match?.[2] || match?.[3])?.toLowerCase();
 }
 
 function parseSize(message) {
