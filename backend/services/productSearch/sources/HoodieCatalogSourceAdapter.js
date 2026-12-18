@@ -192,6 +192,7 @@ export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
           ...(record?.attributes && typeof record.attributes === "object" ? record.attributes : {}),
           sizes: Array.isArray(record?.sizes) ? record.sizes : [],
           colors: Array.isArray(record?.colors) ? record.colors : [],
+          ...(safeQuery.attributes?.color ? { requestedColor: String(safeQuery.attributes.color).trim() } : {}),
           material: record?.material || record?.attributes?.material || "",
           stock: record?.stock && typeof record.stock === "object" ? record.stock : {},
         },
