@@ -34,12 +34,15 @@ function ProductCard({ offer, selected, onSelect, selectionState, approvalState,
   const paymentStarted = Boolean(paymentState?.payment) || ["creating", "payment_pending", "authorized", "reconciliation_required", "reconciling", "verification_error", "reconciliation_error", "unknown", "failed", "paid"].includes(paymentState?.status);
   const sizes = Array.isArray(offer?.attributes?.sizes) ? offer.attributes.sizes : [];
   const colors = Array.isArray(offer?.attributes?.colors) ? offer.attributes.colors : [];
+  const colorImages = offer?.attributes?.colorImages && typeof offer.attributes.colorImages === "object" ? offer.attributes.colorImages : {};
+  const sizeLabels = { S: "Small", M: "Medium", L: "Large", XL: "Extra Large" };
+  const selectedImage = colorImages[color] || offer?.imageUrl;
   const variant = { ...(size ? { size } : {}), ...(color ? { color } : {}) };
   const variantRequired = sizes.length > 0 && !size;
 
   return (
     <article className={`product-card${selected ? " selected" : ""}`}>
-      <ProductImage imageUrl={offer?.imageUrl} title={title} />
+      <ProductImage key={selectedImage} imageUrl={selectedImage} title={`${title}${color ? ` - ${color}` : ""}`} />
       <div className="product-card-header">
         <div>
           <h3>{title}</h3>
@@ -58,7 +61,7 @@ function ProductCard({ offer, selected, onSelect, selectionState, approvalState,
               <select value={size} onChange={(event) => setSize(event.target.value)}>
                 <option value="">Choose size</option>
                 {sizes.map((value) => (
-                  <option key={value} value={value}>{value}</option>
+                  <option key={value} value={value}>{sizeLabels[value] || value}</option>
                 ))}
               </select>
             </label>
