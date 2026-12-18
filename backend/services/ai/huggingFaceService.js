@@ -82,7 +82,10 @@ export function createAIService({
     if (!pipelinePromise) {
       const runtimeDtype = resolveRuntimeDtype(dtype);
       console.info("[AI] Initializing local model", { modelId, dtype: runtimeDtype, device: "cpu" });
-      pipelinePromise = withTimeout(\n        pipelineFactory("text-generation", modelId, { dtype: runtimeDtype, device: "cpu" }),\n        timeoutMs\n      )
+      pipelinePromise = withTimeout(
+        pipelineFactory("text-generation", modelId, { dtype: runtimeDtype, device: "cpu" }),
+        timeoutMs
+      )
         .catch((error) => {
           pipelinePromise = null;
           throw error;
