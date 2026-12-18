@@ -173,6 +173,16 @@ export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
 
     return (records || []).map((record) => {
       const title = String(record?.title || "").trim();
+      const requestedColor = String(safeQuery.attributes?.color || "").trim();
+      const variants = Array.isArray(record?.variants) ? record.variants : [];
+      const selectedVariant = requestedColor
+        ? variants.find((variant) => String(variant?.color || "").trim().toLowerCase() === requestedColor.toLowerCase())
+        : null;
+      const colorImages = record?.attributes?.colorImages || {};
+      const fallbackImage = requestedColor
+        ? Object.entries(colorImages).find(([color]) => color.toLowerCase() === requestedColor.toLowerCase())?.[1]
+        : record?.imageUrl;
+      const selectedImageUrl = selectedVariant?.imageUrl || fallbackImage || record?.imageUrl;
       const offer = {
         sourceCode: this.sourceCode,
         sourceProductId: String(record?._id || record?.slug || title || Math.random().toString(36).slice(2)),
@@ -187,12 +197,13 @@ export class HoodieCatalogSourceAdapter extends ProductSourceAdapter {
         availability: this.resolveAvailability(record),
         deliveryInfo: record?.deliveryInfo || "2-5 business days",
         url: String(record?.url || "").trim() || `https://example.com/products/${record?.slug || record?._id}`,
-        imageUrl: String(record?.imageUrl || "").trim(),
+        imageUrl: String(selectedImageUrl || "").trim(),
         attributes: {
           ...(record?.attributes && typeof record.attributes === "object" ? record.attributes : {}),
           sizes: Array.isArray(record?.sizes) ? record.sizes : [],
           colors: Array.isArray(record?.colors) ? record.colors : [],
-          ...(safeQuery.attributes?.color ? { requestedColor: String(safeQuery.attributes.color).trim() } : {}),
+          variants,
+          ...(requestedColor ? { requestedColor } : {}),
           material: record?.material || record?.attributes?.material || "",
           stock: record?.stock && typeof record.stock === "object" ? record.stock : {},
         },
