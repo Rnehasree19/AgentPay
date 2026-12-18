@@ -15,6 +15,7 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { optionalAuthentication } from "./middleware/optionalAuthentication.js";
+import diagnosticRoutes from "./routes/diagnosticRoutes.js";
 
 const frontendDistPath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -33,6 +34,8 @@ export function createApp() {
 
   app.use(express.json());
   app.use(optionalAuthentication);
+
+  app.use("/api/diagnostics", diagnosticRoutes);
 
   app.get("/health", (req, res) => {
     const isConnected = isDatabaseConnected();
