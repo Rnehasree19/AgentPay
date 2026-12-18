@@ -4,7 +4,7 @@ import { sanitizeModelResponse } from "../ai/huggingFaceService.js";
 import { ExternalServiceError } from "../../errors/ExternalServiceError.js";
 import { UserMemoryService } from "./UserMemoryService.js";
 
-const ATTRIBUTE_CHANGE_PATTERN = /\\b(?:change|switch|make|set|update|replace|instead|actually|different)\\b|\\b(?:colour|color|size)\\s+(?:to|as)\\b/i;
+const ATTRIBUTE_CHANGE_PATTERN = /\b(?:change|switch|make|set|update|replace|instead|actually|different)\b|\b(?:colour|color|size)\s+(?:to|as)\b/i;
 
 function resolveContextualShoppingIntent(messages, intentService) {
   const latestUserIndex = messages.findLastIndex((message) => message.role === "user");
