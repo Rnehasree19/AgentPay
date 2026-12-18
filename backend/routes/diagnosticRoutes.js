@@ -47,7 +47,7 @@ router.get("/catalog", async (req, res) => {
         inspectCollection(Search),
         inspectCollection(SearchResult),
         Product.find({ active: true, category: "hoodie" })
-          .select("title slug category active colors sizes imageUrl")
+          .select("title slug category active colors sizes variants imageUrl")
           .limit(10)
           .lean()
           .maxTimeMS(5000),
@@ -71,6 +71,12 @@ router.get("/catalog", async (req, res) => {
         active: product.active,
         colors: product.colors,
         sizes: product.sizes,
+        variantCount: Array.isArray(product.variants) ? product.variants.length : 0,
+        variants: (Array.isArray(product.variants) ? product.variants : []).map((variant) => ({
+          color: variant.color,
+          sizes: variant.sizes,
+          hasImage: Boolean(variant.imageUrl),
+        })),
         hasImage: Boolean(product.imageUrl),
       })),
       note: "Read-only diagnostic; no database records were changed.",
