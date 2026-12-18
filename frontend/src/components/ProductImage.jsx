@@ -2,9 +2,10 @@ import { useState } from "react";
 import { getSafeExternalUrl } from "../utils/safeUrl";
 
 function ProductImage({ imageUrl, title }) {
-  const safeImageUrl = getSafeExternalUrl(imageUrl);
-  const [imageFailed, setImageFailed] = useState(false);
-  const showImage = safeImageUrl && !imageFailed;
+  const isLocalAsset = typeof imageUrl === "string" && imageUrl.startsWith("/") && !imageUrl.startsWith("//");
+  const safeImageUrl = isLocalAsset ? imageUrl : getSafeExternalUrl(imageUrl);
+  const [failedUrl, setFailedUrl] = useState(null);
+  const showImage = safeImageUrl && failedUrl !== safeImageUrl;
 
   return (
     <div className="product-image-area">
@@ -13,12 +14,12 @@ function ProductImage({ imageUrl, title }) {
           className="product-image"
           src={safeImageUrl}
           alt={title ? `${title} product image` : "Product image"}
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedUrl(safeImageUrl)}
         />
       ) : (
-        <div className="product-image-placeholder" role="img" aria-label="Demo product image">
+        <div className="product-image-placeholder" role="img" aria-label="Product image unavailable">
           <span aria-hidden="true">A</span>
-          <small>Demo product image</small>
+          <small>Product image unavailable</small>
         </div>
       )}
     </div>
