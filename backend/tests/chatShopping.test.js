@@ -223,3 +223,12 @@ test("AI service adds grounding instructions without dropping conversation histo
   assert.match(receivedMessages[0].content, /provided|inventing/i);
   assert.deepEqual(receivedMessages.at(-1), { role: "user", content: "what is my name?" });
 });
+
+test("VIBGYOR hoodie requests recognize all seven colour names", () => {
+  const service = new ShoppingIntentService();
+  for (const color of ["violet", "indigo", "blue", "green", "yellow", "orange", "red"]) {
+    const intent = service.extract(`I want a ${color} hoodie`);
+    assert.equal(intent.query.category, "hoodie");
+    assert.equal(intent.query.attributes.color, color);
+  }
+});
