@@ -224,6 +224,28 @@ test("AI service adds grounding instructions without dropping conversation histo
   assert.deepEqual(receivedMessages.at(-1), { role: "user", content: "what is my name?" });
 });
 
+test("contextual colour changes preserve the previously selected hoodie size", async () => {
+  let receivedQuery;
+  const service = createChatService({
+    searchOrchestrator: {
+      search: async (query) => {
+        receivedQuery = query;
+        return { results: [], query: query.toObject(), partial: false, successfulSources: [], failedSources: [] };
+      },
+    },
+  });
+
+  await service.respond([
+    { role: "user", content: "I want a red hoodie in size M" },
+    { role: "assistant", content: "I found the red hoodie in size M." },
+    { role: "user", content: "Actually, make it blue" },
+  ]);
+
+  assert.equal(receivedQuery.category, "hoodie");
+  assert.equal(receivedQuery.attributes.color, "blue");
+  assert.equal(receivedQuery.attributes.size, "M");
+});
+
 test("VIBGYOR hoodie requests recognize all seven colour names", () => {
   const service = new ShoppingIntentService();
   for (const color of ["violet", "indigo", "blue", "green", "yellow", "orange", "red"]) {
