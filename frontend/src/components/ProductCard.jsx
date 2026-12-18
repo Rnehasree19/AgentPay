@@ -39,7 +39,7 @@ function ProductCard({ offer, selected, onSelect, selectionState, approvalState,
 
   return (
     <article className={`product-card${selected ? " selected" : ""}`}>
-      <ProductImage imageUrl={offer?.imageUrl} title={title} />
+      <ProductImage imageUrl={offer?.attributes?.colorImages?.[color] || offer?.imageUrl} title={`${title}${color ? ` - ${color}` : ""}`} />
       <div className="product-card-header">
         <div>
           <h3>{title}</h3>
