@@ -9,6 +9,17 @@ function isHttpUrl(value) {
   }
 }
 
+function isValidImageLocation(value) {
+  const imageLocation = String(value || "").trim();
+  // Same-origin assets (for example /images/hoodies/red.svg) are valid too.
+  // Reject protocol-relative URLs and paths containing whitespace or backslashes.
+  const isRootRelativePath =
+    imageLocation.startsWith("/") &&
+    !imageLocation.startsWith("//") &&
+    !/[\\\\\\s]/.test(imageLocation);
+  return isHttpUrl(imageLocation) || isRootRelativePath;
+}
+
 export function validateExternalProductOffer(offer) {
   if (!offer || typeof offer !== "object") {
     throw new SourceAdapterError("INVALID_OFFER", "Source returned an invalid offer.");
@@ -34,7 +45,7 @@ export function validateExternalProductOffer(offer) {
     throw new SourceAdapterError("INVALID_URL", "Source offer URL must use HTTP or HTTPS.");
   }
 
-  if (offer.imageUrl && !isHttpUrl(offer.imageUrl)) {
+  if (offer.imageUrl && !isValidImageLocation(offer.imageUrl)) {
     throw new SourceAdapterError("INVALID_IMAGE_URL", "Source offer image URL must use HTTP or HTTPS.");
   }
 
