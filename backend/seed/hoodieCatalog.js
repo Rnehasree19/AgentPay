@@ -11,6 +11,14 @@ const colorImages = Object.fromEntries(
   colors.map((color) => [color, `/images/hoodies/${color.toLowerCase()}.svg`])
 );
 
+// Store each colour as an explicit variant so search can retrieve its image and sizes directly.
+const variants = colors.map((color) => ({
+  color,
+  imageUrl: colorImages[color],
+  sizes,
+  stock: { S: 10, M: 10, L: 10, XL: 10 },
+}));
+
 const legacySeedSlugs = [
   "northline-oversized-hoodie",
   "harbor-zip-hoodie",
@@ -39,6 +47,7 @@ const hoodie = {
   availability: "in_stock",
   sizes,
   colors,
+  variants,
   stock: { S: 10, M: 10, L: 10, XL: 10 },
   material: "cotton fleece",
   tags: ["vibgyor", "hoodie", "cotton", "pullover", "rainbow"],
