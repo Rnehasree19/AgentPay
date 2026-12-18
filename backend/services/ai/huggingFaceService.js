@@ -46,6 +46,12 @@ export function sanitizeModelResponse(content) {
   return sanitized || null;
 }
 
+function resolveRuntimeDtype(dtype) {
+  // Render runs this Node service on CPU. q4f16 is intended for GPU/WebGPU
+  // execution; use the CPU-compatible 4-bit ONNX weights instead.
+  return dtype === "q4f16" ? "q4" : dtype;
+}
+
 function withTimeout(promise, timeoutMs) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     return promise;
@@ -74,7 +80,7 @@ export function createAIService({
 
   async function getPipeline() {
     if (!pipelinePromise) {
-      pipelinePromise = pipelineFactory("text-generation", modelId, { dtype })
+      const runtimeDtype = resolveRuntimeDtype(dtype);\n      console.info("[AI] Initializing local model", { modelId, dtype: runtimeDtype, device: "cpu" });\n      pipelinePromise = withTimeout(\n        pipelineFactory("text-generation", modelId, { dtype: runtimeDtype, device: "cpu" }),\n        timeoutMs\n      )
         .catch((error) => {
           pipelinePromise = null;
           throw error;
