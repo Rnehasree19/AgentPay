@@ -16,7 +16,8 @@ function isValidImageLocation(value) {
   const isRootRelativePath =
     imageLocation.startsWith("/") &&
     !imageLocation.startsWith("//") &&
-    !/[\\\\\\s]/.test(imageLocation);
+    !imageLocation.includes("\\") &&
+    !/\s/.test(imageLocation);
   return isHttpUrl(imageLocation) || isRootRelativePath;
 }
 
