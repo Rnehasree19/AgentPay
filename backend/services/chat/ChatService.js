@@ -7,7 +7,13 @@ import { UserMemoryService } from "./UserMemoryService.js";
 const ATTRIBUTE_CHANGE_PATTERN = /\b(?:change|switch|make|set|update|replace|instead|actually|different)\b|\b(?:colour|color|size)\s+(?:to|as)\b/i;
 
 function resolveContextualShoppingIntent(messages, intentService) {
-  const latestUserIndex = messages.findLastIndex((message) => message.role === "user");
+  let latestUserIndex = -1;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index].role === "user") {
+      latestUserIndex = index;
+      break;
+    }
+  }
   if (latestUserIndex < 0) return null;
 
   const latestMessage = messages[latestUserIndex].content;
