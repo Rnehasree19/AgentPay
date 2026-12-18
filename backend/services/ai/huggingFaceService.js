@@ -80,7 +80,9 @@ export function createAIService({
 
   async function getPipeline() {
     if (!pipelinePromise) {
-      const runtimeDtype = resolveRuntimeDtype(dtype);\n      console.info("[AI] Initializing local model", { modelId, dtype: runtimeDtype, device: "cpu" });\n      pipelinePromise = withTimeout(\n        pipelineFactory("text-generation", modelId, { dtype: runtimeDtype, device: "cpu" }),\n        timeoutMs\n      )
+      const runtimeDtype = resolveRuntimeDtype(dtype);
+      console.info("[AI] Initializing local model", { modelId, dtype: runtimeDtype, device: "cpu" });
+      pipelinePromise = withTimeout(\n        pipelineFactory("text-generation", modelId, { dtype: runtimeDtype, device: "cpu" }),\n        timeoutMs\n      )
         .catch((error) => {
           pipelinePromise = null;
           throw error;
@@ -117,6 +119,13 @@ export function createAIService({
       return content;
     } catch (error) {
       const code = error?.code === "AI_TIMEOUT" ? "AI_TIMEOUT" : "AI_INFERENCE_FAILED";
+      console.error("[AI] Model request failed", {
+        modelId,
+        dtype: resolveRuntimeDtype(dtype),
+        code,
+        errorName: error?.name || "Error",
+        errorMessage: error?.message || "Unknown model error",
+      });
       throw new ExternalServiceError("Unable to generate AI response.", { code });
     }
   }
