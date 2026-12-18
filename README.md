@@ -246,7 +246,7 @@ process.env.PORT
 
 Configure production environment variables in the Render dashboard. Do not place secrets in this repository.
 
-Set `MONGODB_DB_NAME=agentpay` alongside `MONGODB_URI`. The backend explicitly selects this database and logs the connected database name at startup. On every startup, it idempotently upserts the built-in hoodie catalog into the `products` collection. This makes a fresh Atlas database visible without manually running a seed command. The catalog seed does not create demo users or an admin account.
+Set `MONGODB_DB_NAME=agentpay` alongside `MONGODB_URI`. The backend explicitly selects this database and logs the connected database name at startup. On every startup, it removes only the 13 known legacy demo hoodie records and idempotently upserts one `VIBGYOR Classic Hoodie` product with Violet, Indigo, Blue, Green, Yellow, Orange and Red colour variants, each with Small (S), Medium (M), Large (L) and Extra Large (XL) sizes. The selected colour changes the product image. Unrelated products and other collections are left untouched. This makes a fresh Atlas database visible without manually running a seed command. The catalog seed does not create demo users or an admin account.
 
 To run the catalog seed manually from the backend directory, use `npm run seed:catalog`. The separate `npm run seed:all` command provisions demo/admin data and should only be run intentionally.
 
