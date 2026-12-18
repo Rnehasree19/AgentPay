@@ -38,12 +38,18 @@ function ProductCard({ offer, selected, onSelect, selectionState, approvalState,
   const paymentStarted = Boolean(paymentState?.payment) || ["creating", "payment_pending", "authorized", "reconciliation_required", "reconciling", "verification_error", "reconciliation_error", "unknown", "failed", "paid"].includes(paymentState?.status);
   const sizes = Array.isArray(offer?.attributes?.sizes) ? offer.attributes.sizes : [];
   const colors = Array.isArray(offer?.attributes?.colors) ? offer.attributes.colors : [];
+  const variants = Array.isArray(offer?.attributes?.variants) ? offer.attributes.variants : [];
+  const selectedVariant = variants.find(
+    (item) => String(item?.color || "").trim().toLowerCase() === String(color).trim().toLowerCase()
+  );
+  const variantSizes = Array.isArray(selectedVariant?.sizes) ? selectedVariant.sizes : sizes;
+  const variantImage = selectedVariant?.imageUrl || offer?.attributes?.colorImages?.[color] || offer?.imageUrl;
   const variant = { ...(size ? { size } : {}), ...(color ? { color } : {}) };
   const variantRequired = sizes.length > 0 && !size;
 
   return (
     <article className={`product-card${selected ? " selected" : ""}`}>
-      <ProductImage imageUrl={offer?.attributes?.colorImages?.[color] || offer?.imageUrl} title={`${title}${color ? ` - ${color}` : ""}`} />
+      <ProductImage imageUrl={variantImage} title={`${title}${color ? ` - ${color}` : ""}`} />
       <div className="product-card-header">
         <div>
           <h3>{title}</h3>
@@ -61,7 +67,7 @@ function ProductCard({ offer, selected, onSelect, selectionState, approvalState,
               Size
               <select value={size} onChange={(event) => setSize(event.target.value)}>
                 <option value="">Choose size</option>
-                {sizes.map((value) => (
+                {variantSizes.map((value) => (
                   <option key={value} value={value}>{value}</option>
                 ))}
               </select>
