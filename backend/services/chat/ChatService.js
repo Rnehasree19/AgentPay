@@ -4,6 +4,37 @@ import { sanitizeModelResponse } from "../ai/huggingFaceService.js";
 import { ExternalServiceError } from "../../errors/ExternalServiceError.js";
 import { UserMemoryService } from "./UserMemoryService.js";
 
+const ATTRIBUTE_CHANGE_PATTERN = /\\b(?:change|switch|make|set|update|replace|instead|actually|different)\\b|\\b(?:colour|color|size)\\s+(?:to|as)\\b/i;
+
+function resolveContextualShoppingIntent(messages, intentService) {
+  const latestUserIndex = messages.findLastIndex((message) => message.role === "user");
+  if (latestUserIndex < 0) return null;
+
+  const latestMessage = messages[latestUserIndex].content;
+  const directIntent = intentService.extract(latestMessage);
+  if (directIntent.isShoppingRequest) return directIntent;
+  if (!ATTRIBUTE_CHANGE_PATTERN.test(latestMessage)) return null;
+
+  for (let index = latestUserIndex - 1; index >= 0; index -= 1) {
+    if (messages[index].role !== "user") continue;
+    const previousIntent = intentService.extract(messages[index].content);
+    if (!previousIntent.isShoppingRequest) continue;
+
+    const previousQuery = previousIntent.query.toObject();
+    const updateIntent = intentService.extract(`I want a ${previousQuery.category || previousQuery.queryText} ${latestMessage}`);
+    const updatedQuery = {
+      ...previousQuery,
+      attributes: { ...previousQuery.attributes, ...(updateIntent.query?.attributes || {}) },
+    };
+    if (updateIntent.query?.maxPricePaise !== null && updateIntent.query?.maxPricePaise !== undefined) {
+      updatedQuery.maxPricePaise = updateIntent.query.maxPricePaise;
+    }
+    return { isShoppingRequest: true, query: intentService.validateStructuredQuery(updatedQuery) };
+  }
+
+  return null;
+}
+
 export class ChatService {
   constructor({ generateAIResponse, searchOrchestrator, intentService, responseFormatter, mcpClientFactory = null, memoryService = new UserMemoryService() } = {}) {
     this.generateAIResponse = generateAIResponse;
@@ -16,7 +47,7 @@ export class ChatService {
 
   async respond(messages, context = {}) {
     const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
-    const intent = this.intentService.extract(latestUserMessage?.content || "");
+    const intent = resolveContextualShoppingIntent(messages, this.intentService) || this.intentService.extract(latestUserMessage?.content || "");
 
     if (!intent.isShoppingRequest) {
       const memory = await this.memoryService.rememberExplicitFacts(
