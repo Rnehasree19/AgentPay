@@ -19,22 +19,6 @@ const variants = colors.map((color) => ({
   stock: { S: 10, M: 10, L: 10, XL: 10 },
 }));
 
-const legacySeedSlugs = [
-  "northline-oversized-hoodie",
-  "harbor-zip-hoodie",
-  "summit-fleece-hoodie",
-  "drift-crew-hoodie",
-  "aster-pullover-hoodie",
-  "basalt-heavyweight-hoodie",
-  "morrow-performance-hoodie",
-  "hollowstone-stadium-hoodie",
-  "cinder-utility-hoodie",
-  "ridge-thermal-hoodie",
-  "ember-knit-hoodie",
-  "juniper-rain-hoodie",
-  "slate-canvas-hoodie",
-];
-
 const hoodie = {
   title: "VIBGYOR Classic Hoodie",
   brand: "AgentPay",
@@ -67,23 +51,14 @@ const hoodie = {
 export async function seedHoodieCatalog() {
   await connectDatabase();
 
-  // Remove only the 13 known demo-seed hoodie records; preserve unrelated products.
-  const removed = await Product.deleteMany({
-    $or: [
-      { slug: { $in: legacySeedSlugs } },
-      { canonicalKey: { $in: legacySeedSlugs } },
-    ],
-  });
-
+  // Idempotent upsert: update the VIBGYOR product without deleting any database records.
   const saved = await Product.findOneAndUpdate(
     { canonicalKey: hoodie.canonicalKey },
     { $set: hoodie },
     { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
   );
 
-  console.log(
-    `VIBGYOR catalog ready: 1 product, ${colors.length} colours, ${sizes.length} sizes. Removed ${removed.deletedCount} legacy demo products.`
-  );
+  console.log(`VIBGYOR catalog ready: 1 product, ${colors.length} colours, ${sizes.length} sizes. Existing database records were preserved.`);
   return [saved];
 }
 
