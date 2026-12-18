@@ -246,6 +246,10 @@ process.env.PORT
 
 Configure production environment variables in the Render dashboard. Do not place secrets in this repository.
 
+Set `MONGODB_DB_NAME=agentpay` alongside `MONGODB_URI`. The backend explicitly selects this database and logs the connected database name at startup. On every startup, it idempotently upserts the built-in hoodie catalog into the `products` collection. This makes a fresh Atlas database visible without manually running a seed command. The catalog seed does not create demo users or an admin account.
+
+To run the catalog seed manually from the backend directory, use `npm run seed:catalog`. The separate `npm run seed:all` command provisions demo/admin data and should only be run intentionally.
+
 Recommended production values include:
 
 ```env

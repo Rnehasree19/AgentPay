@@ -6,6 +6,7 @@ import { env } from "./env.js";
 export const databaseConfig = {
   enabled: Boolean(env.MONGODB_URI),
   uri: env.MONGODB_URI || null,
+  name: env.MONGODB_DB_NAME,
 };
 
 let isConnected = false;
@@ -15,6 +16,7 @@ export async function connectDatabase() {
     return {
       connected: false,
       status: "not-configured",
+      database: null,
     };
   }
 
@@ -23,25 +25,31 @@ export async function connectDatabase() {
     return {
       connected: true,
       status: "connected",
+      database: mongoose.connection.name,
     };
   }
 
   try {
     await mongoose.connect(databaseConfig.uri, {
-      serverSelectionTimeoutMS: 5000,
+      dbName: databaseConfig.name,
+      serverSelectionTimeoutMS: 10000,
     });
 
     isConnected = true;
 
+    console.log("[database] MongoDB connected", {
+      database: mongoose.connection.name,
+      host: mongoose.connection.host,
+    });
+
     return {
       connected: true,
       status: "connected",
+      database: mongoose.connection.name,
     };
   } catch (error) {
     isConnected = false;
-    throw new Error(
-      `MongoDB connection failed: ${error.message}`
-    );
+    throw new Error(`MongoDB connection failed: ${error.message}`);
   }
 }
 
