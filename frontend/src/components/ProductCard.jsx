@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPricePaise } from "../utils/currency";
 import { getSafeExternalUrl } from "../utils/safeUrl";
 import ProductImage from "./ProductImage";
@@ -19,7 +19,11 @@ function safeCommerceError(error, fallback) {
 
 function ProductCard({ offer, selected, onSelect, selectionState, approvalState, onRequestApproval, onApprove, onReject, orderState, onCreateOrder, paymentState, onStartPayment, onReconcile }) {
   const [size, setSize] = useState(offer?.attributes?.sizes?.[0] || "");
-  const [color, setColor] = useState(offer?.attributes?.colors?.[0] || "");
+  const requestedColor = offer?.attributes?.requestedColor || "";
+  const [color, setColor] = useState(requestedColor || offer?.attributes?.colors?.[0] || "");
+  useEffect(() => {
+    setColor(requestedColor || offer?.attributes?.colors?.[0] || "");
+  }, [offer?.offerId, offer?.sourceProductId, requestedColor, offer?.attributes?.colors]);
   const safeUrl = getSafeExternalUrl(offer?.url);
   const title = offer?.title || "Untitled product";
   const price = formatPricePaise(offer?.pricePaise, offer?.currency);
