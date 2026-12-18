@@ -62,13 +62,16 @@ export class ProductRankingEngine {
 
     let matched = 0;
     for (const [key, expectedValue] of entries) {
-      const actualValue = candidate.attributes?.[key];
-      if (actualValue !== undefined && actualValue !== null) {
-        const normalizedActual = String(actualValue).trim().toLowerCase();
-        const normalizedExpected = String(expectedValue).trim().toLowerCase();
-        if (normalizedActual === normalizedExpected) {
-          matched += 1;
-        }
+      const aliases = key === "color" ? ["color", "colors"] : key === "size" ? ["size", "sizes"] : [key];
+      const actualValues = aliases.flatMap((alias) => {
+        const value = candidate.attributes?.[alias];
+        return Array.isArray(value) ? value : [value];
+      })
+        .filter((value) => value !== undefined && value !== null && value !== "")
+        .map((value) => String(value).trim().toLowerCase());
+      const normalizedExpected = String(expectedValue).trim().toLowerCase();
+      if (actualValues.includes(normalizedExpected)) {
+        matched += 1;
       }
     }
 
