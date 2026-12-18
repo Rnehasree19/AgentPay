@@ -13,6 +13,7 @@ export const env = {
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || "adminneha@gmail.com",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
   MONGODB_URI: process.env.MONGODB_URI || "",
+  MONGODB_DB_NAME: process.env.MONGODB_DB_NAME || "agentpay",
   FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
   SESSION_COOKIE_NAME: process.env.SESSION_COOKIE_NAME || "agentpay_session",
   SESSION_TTL_SECONDS: Number(process.env.SESSION_TTL_SECONDS) || 60 * 60 * 24 * 7,
