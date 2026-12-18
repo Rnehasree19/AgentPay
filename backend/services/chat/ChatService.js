@@ -29,7 +29,7 @@ function resolveContextualShoppingIntent(messages, intentService) {
     if (updateIntent.query?.maxPricePaise !== null && updateIntent.query?.maxPricePaise !== undefined) {
       updatedQuery.maxPricePaise = updateIntent.query.maxPricePaise;
     }
-    return { isShoppingRequest: true, query: intentService.validateStructuredQuery(updatedQuery) };
+    return { isShoppingRequest: true, query: new previousIntent.query.constructor(updatedQuery) };
   }
 
   return null;
